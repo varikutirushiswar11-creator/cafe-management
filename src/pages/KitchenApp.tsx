@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import {
   AlertTriangle,
   Bell,
@@ -7,8 +7,10 @@ import {
   ChefHat,
   Clock,
   Flame,
+  LogOut,
   Play,
 } from 'lucide-react';
+import { useAuth } from '../context/AuthContext';
 import { useCafeData } from '../hooks/useCafeData';
 import { backend } from '../lib/backend';
 import { formatElapsedClock, formatTimeShort } from '../lib/format';
@@ -17,6 +19,8 @@ import type { Order, OrderStatus } from '../types/cafeverse';
 type KdsFilter = 'all' | 'CONFIRMED' | 'PREPARING' | 'READY';
 
 export function KitchenApp() {
+  const navigate = useNavigate();
+  const { logoutStaff } = useAuth();
   const { cafe, orders, loading } = useCafeData();
   const [filter, setFilter] = useState<KdsFilter>('all');
   const [, setTick] = useState(0);
@@ -117,12 +121,16 @@ export function KitchenApp() {
             count={ready.length}
             accent="emerald"
           />
-          <Link
-            to="/"
-            className="ml-2 rounded-lg border border-[#2A3240] px-3 py-1.5 text-xs font-medium text-slate-300 hover:bg-[#1B212B]"
+          <button
+            onClick={() => {
+              logoutStaff();
+              navigate('/kitchen/login');
+            }}
+            className="ml-2 inline-flex items-center gap-1.5 rounded-lg border border-[#2A3240] px-3 py-1.5 text-xs font-medium text-slate-300 hover:bg-[#1B212B]"
           >
-            Portal
-          </Link>
+            <LogOut className="h-3.5 w-3.5" />
+            Sign Out
+          </button>
         </div>
       </header>
 

@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import {
   BarChart3,
   Check,
@@ -9,6 +9,7 @@ import {
   ExternalLink,
   History,
   LayoutDashboard,
+  LogOut,
   Menu,
   PanelLeftClose,
   PanelLeftOpen,
@@ -25,6 +26,7 @@ import {
 import { MenuEditorModal } from '../components/merchant/MenuEditorModal';
 import { QRCodeModal } from '../components/merchant/QRCodeModal';
 import { FoodImage } from '../components/shared/FoodImage';
+import { useAuth } from '../context/AuthContext';
 import { useCafeData } from '../hooks/useCafeData';
 import { backend, isSupabaseConfigured } from '../lib/backend';
 import { formatINR, formatTimeShort } from '../lib/format';
@@ -68,6 +70,8 @@ const KANBAN_COLUMNS: {
 ];
 
 export function MerchantApp() {
+  const navigate = useNavigate();
+  const { staff, logoutStaff } = useAuth();
   const { cafe, tables, categories, menuItems, orders, loading } = useCafeData();
 
   const [section, setSection] = useState<MerchantSection>('live-orders');
@@ -320,16 +324,23 @@ export function MerchantApp() {
           </div>
 
           <div className="flex items-center gap-3">
+            <span className="hidden text-xs text-slate-500 sm:inline">
+              {staff?.name} ({staff?.role})
+            </span>
             <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-700">
               <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-500" />
               {isSupabaseConfigured ? 'Supabase Realtime' : 'Live Sync Active'}
             </span>
-            <Link
-              to="/"
-              className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-50"
+            <button
+              onClick={() => {
+                logoutStaff();
+                navigate('/merchant/login');
+              }}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-50"
             >
-              Portal
-            </Link>
+              <LogOut className="h-3.5 w-3.5" />
+              Sign Out
+            </button>
           </div>
         </header>
 
