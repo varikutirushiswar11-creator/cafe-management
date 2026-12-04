@@ -1,5 +1,5 @@
 import { DemoLocalAdapter } from './demoLocalAdapter';
-import { SupabaseAdapter } from './supabaseAdapter';
+import { ResilientBackendAdapter } from './resilientAdapter';
 import type { BackendAdapter } from './types';
 
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL as string | undefined;
@@ -9,5 +9,5 @@ const cafeSlug = (import.meta.env.VITE_DEFAULT_CAFE_SLUG as string | undefined) 
 export const isSupabaseConfigured = Boolean(supabaseUrl && supabaseAnonKey);
 
 export const backend: BackendAdapter = isSupabaseConfigured
-  ? new SupabaseAdapter(supabaseUrl!, supabaseAnonKey!, cafeSlug)
+  ? new ResilientBackendAdapter(supabaseUrl!, supabaseAnonKey!, cafeSlug)
   : new DemoLocalAdapter();
