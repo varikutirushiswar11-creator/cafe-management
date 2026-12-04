@@ -17,7 +17,7 @@ import type {
 } from '../../types/cafeverse';
 import type { BackendAdapter, RealtimeEventType } from './types';
 
-const STORAGE_KEY = 'cafeverse_shared_db_v1';
+const STORAGE_KEY = 'cafeverse_shared_db_v2';
 const CHANNEL_NAME = 'cafeverse_realtime_v1';
 
 interface SharedDbState {

@@ -21,7 +21,7 @@ import { FoodImage } from '../components/shared/FoodImage';
 import { useCafeData } from '../hooks/useCafeData';
 import { backend } from '../lib/backend';
 import { formatINR } from '../lib/format';
-import type { CafeTable, CartItem, MenuItem } from '../types/cafeverse';
+import type { CafeTable, CartItem, DietaryType, MenuItem } from '../types/cafeverse';
 
 const ACTIVE_ORDER_STORAGE_KEY = 'cafeverse_customer_active_order_v1';
 
@@ -38,6 +38,7 @@ export function CustomerApp() {
 
   const [searchQuery, setSearchQuery] = useState('');
   const [activeCategoryId, setActiveCategoryId] = useState<string>('all');
+  const [dietaryFilter, setDietaryFilter] = useState<'all' | DietaryType>('all');
   const [selectedProduct, setSelectedProduct] = useState<MenuItem | null>(null);
   const [cartOpen, setCartOpen] = useState(false);
   const [cart, setCart] = useState<CartItem[]>([]);
@@ -94,14 +95,19 @@ export function CustomerApp() {
     return menuItems.filter((item) => {
       const matchesCategory =
         activeCategoryId === 'all' || item.categoryId === activeCategoryId;
+      const matchesDietary =
+        dietaryFilter === 'all' ||
+        (dietaryFilter === 'veg'
+          ? item.dietaryType === 'veg' || item.dietaryType === 'vegan'
+          : item.dietaryType === dietaryFilter);
       const q = searchQuery.trim().toLowerCase();
       const matchesSearch =
         !q ||
         item.name.toLowerCase().includes(q) ||
         item.description.toLowerCase().includes(q);
-      return matchesCategory && matchesSearch;
+      return matchesCategory && matchesDietary && matchesSearch;
     });
-  }, [menuItems, activeCategoryId, searchQuery]);
+  }, [menuItems, activeCategoryId, dietaryFilter, searchQuery]);
 
   const featuredItems = useMemo(
     () => menuItems.filter((m) => (m.isFeatured || m.isBestSeller) && m.isAvailable),
@@ -425,6 +431,36 @@ export function CustomerApp() {
                 placeholder="Search espresso, matcha, croissants, truffle..."
                 className="w-full rounded-2xl border border-[#E6DDD0] bg-[#FFFDF9] py-3 pr-4 pl-11 text-sm text-[#1F1713] placeholder-[#A39386] shadow-2xs focus:border-[#B87333] focus:outline-none"
               />
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              {(
+                [
+                  { id: 'all', label: 'All Dietary' },
+                  { id: 'veg', label: 'Veg' },
+                  { id: 'non_veg', label: 'Non-Veg' },
+                  { id: 'vegan', label: 'Vegan' },
+                ] as const
+              ).map((opt) => (
+                <button
+                  key={opt.id}
+                  onClick={() => setDietaryFilter(opt.id)}
+                  className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium transition ${
+                    dietaryFilter === opt.id
+                      ? 'bg-[#B87333] text-white shadow-2xs'
+                      : 'border border-[#E6DDD0] bg-[#FFFDF9] text-[#5C4D44] hover:border-[#CBBBA6]'
+                  }`}
+                >
+                  {opt.id !== 'all' && (
+                    <span
+                      className={`h-2 w-2 rounded-full ${
+                        opt.id === 'non_veg' ? 'bg-red-600' : 'bg-emerald-600'
+                      }`}
+                    />
+                  )}
+                  {opt.label}
+                </button>
+              ))}
             </div>
 
             <div className="flex gap-2 overflow-x-auto pb-1">
